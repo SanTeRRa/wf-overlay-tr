@@ -35,6 +35,35 @@
       <p id="scan-msg" class="msg"></p>
     </section>
 
+    <section class="card wide">
+      <h2>Relic envanteri</h2>
+      <p class="muted">Oyunda <b>Inventory &gt; Relics</b> ekranını aç, <kbd id="inv-hotkey-label">Ctrl+Alt+I</kbd> ile taramayı başlat ve
+        sayfayı <b>kendin</b> yavaşça kaydır. Bitince aynı tuşla durdur. Oyunda <i>Interface &gt; Item Labels</i> açık olmalı.
+        Relic açtığında seçtiğin relic otomatik 1 azalır.</p>
+      <div class="row">
+        <button id="inv-start">Taramayı başlat (3 sn içinde oyuna geç)</button>
+        <button id="inv-stop" class="ghost" disabled>Durdur ve kaydet</button>
+        <button id="inv-clear" class="ghost">Listeyi temizle</button>
+        <input id="inv-filter" type="search" placeholder="filtre: lith, axi a1, nikana…" class="grow">
+        <select id="inv-sort">
+          <option value="ev_plat">Beklenen platin</option>
+          <option value="total">Toplam değer (adet × beklenen)</option>
+          <option value="ev_ducats">Beklenen ducat</option>
+          <option value="count">Adet</option>
+          <option value="name">İsim</option>
+        </select>
+      </div>
+      <p id="inv-msg" class="msg"></p>
+      <p id="inv-summary" class="summary"></p>
+      <div class="table-wrap">
+        <table id="inv-table" class="inv">
+          <thead><tr><th>Relic</th><th>Refinement</th><th>Adet</th><th>Beklenen</th><th>Ducat</th><th>En değerli drop</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="muted small" id="inv-path"></p>
+    </section>
+
     <section class="card">
       <h2>Son ödüller</h2>
       <div id="history" class="history"><p class="muted">Henüz tarama yok.</p></div>
@@ -50,17 +79,21 @@
     <section class="card">
       <h2>Ayarlar</h2>
       <form id="settings" class="grid">
-        <label>Oyundaki arayüz ölçeği (HUD Scale) %
-          <input name="ui_scale" type="number" min="50" max="100" step="1">
+        <label><span>Arayüz ölçeği % (0 = otomatik, <span id="game-scale">EE.cfg</span>)</span>
+          <input name="ui_scale" type="number" min="0" max="100" step="1">
         </label>
         <label>Kısayol tuşu
           <input name="hotkey" type="text" placeholder="Ctrl+Alt+F">
+        </label>
+        <label>Envanter tarama kısayolu
+          <input name="inventory_hotkey" type="text" placeholder="Ctrl+Alt+I">
         </label>
         <label>Overlay süresi (saniye)
           <input name="show_seconds" type="number" min="3" max="120">
         </label>
         <label class="check"><input name="auto_scan" type="checkbox"> Ödül ekranında otomatik tara</label>
         <label class="check"><input name="live_prices" type="checkbox"> warframe.market canlı ilan fiyatı</label>
+        <label class="check"><input name="auto_consume" type="checkbox"> Açılan relic envanterden düşülsün</label>
         <label class="check"><input name="debug_capture" type="checkbox"> Hata ayıklama: son taramayı kaydet</label>
         <div class="row span">
           <button type="submit">Kaydet</button>
@@ -76,5 +109,6 @@
     Oyun dili İngilizce, ekran modu Borderless/Windowed olmalı.
   </footer>
   <script src="app.js"></script>
+  <script src="inventory.js"></script>
 </body>
 </html>

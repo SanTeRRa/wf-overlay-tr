@@ -10,20 +10,28 @@ const POLL: Duration = Duration::from_millis(250);
 /// Aynı ödül ekranı için birden fazla satır gelir; tek tetikleme yeter.
 const DEBOUNCE: Duration = Duration::from_secs(6);
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Event {
-    /// Relic ödül seçimi ekranı açıldı.
+    /// Görev için relic seçildi, ör. "Lith C15 Relic [RADIANT]".
+    Equip(String),
+    /// Relic ödül seçimi ekranı açıldı (relic bu anda harcanır).
     Rewards,
-    /// Ödül seçimi bitti / görev oturumu kapandı.
+    /// Görev oturumu kapandı.
     Closed,
 }
 
-/// WFInfo'nun da kullandığı tetikleyici satırlar.
+/// Oyunun kendi log satırları. "Relic timer closed" ödül ekranı AÇILIRKEN yazılır, kapanışı göstermez.
 pub fn classify(line: &str) -> Option<Event> {
+    const EQUIP: &str = "want to equip ";
     if line.contains("Pause countdown done") || line.contains("Got rewards") {
         Some(Event::Rewards)
-    } else if line.contains("Relic timer closed") || line.contains("MatchingService::EndSession") {
+    } else if line.contains("MatchingService::EndSession") {
         Some(Event::Closed)
+    } else if let Some(start) = line.find(EQUIP) {
+        let rest = &line[start + EQUIP.len()..];
+        let end = rest.find(" for this mission")?;
+        let relic = rest[..end].trim();
+        relic.contains("Relic").then(|| Event::Equip(relic.to_owned()))
     } else {
         None
     }
@@ -96,7 +104,7 @@ pub fn watch(on_event: impl Fn(Event) + Send + 'static, on_status: impl Fn(bool)
                                     on_event(Event::Rewards);
                                 }
                             }
-                            Some(Event::Closed) => on_event(Event::Closed),
+                            Some(event) => on_event(event),
                             None => {}
                         }
                     }
@@ -118,7 +126,11 @@ mod tests {
     fn classifies_trigger_lines() {
         assert_eq!(classify("1234.5 Script [Info]: ProjectionRewardChoice.lua: Got rewards"), Some(Event::Rewards));
         assert_eq!(classify("88.1 Sys [Info]: Pause countdown done"), Some(Event::Rewards));
-        assert_eq!(classify("99.0 Script [Info]: Relic timer closed"), Some(Event::Closed));
+        assert_eq!(classify("99.0 Script [Info]: ProjectionsCountdown.lua: Relic timer closed"), None);
+        assert_eq!(classify("864.472 Net [Info]: MatchingService::EndSession"), Some(Event::Closed));
+        let equip = "2295.292 Script [Info]: Dialog.lua: Dialog::CreateOkCancel(description=Are you sure you want to equip \
+                     Lith C15 Relic [RADIANT] for this mission? It will be consumed if you seal the Void Fissure and extract., title=";
+        assert_eq!(classify(equip), Some(Event::Equip("Lith C15 Relic [RADIANT]".into())));
         assert_eq!(classify("984.476 Sys [Info]: Finished new region"), None);
     }
 

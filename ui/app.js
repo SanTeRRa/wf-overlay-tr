@@ -38,6 +38,7 @@ function fillSettings(settings) {
     else input.value = value;
   }
   $("hotkey-label").textContent = settings.hotkey || "—";
+  $("inv-hotkey-label").textContent = settings.inventory_hotkey || "—";
 }
 
 function renderRun(entry) {
@@ -139,16 +140,19 @@ $("settings").addEventListener("submit", async (event) => {
   event.preventDefault();
   const f = event.target.elements;
   const settings = {
-    ui_scale: Number(f.ui_scale.value) || 100,
+    ui_scale: Math.max(0, Number(f.ui_scale.value) || 0),
     hotkey: f.hotkey.value.trim(),
+    inventory_hotkey: f.inventory_hotkey.value.trim(),
     show_seconds: Number(f.show_seconds.value) || 15,
     auto_scan: f.auto_scan.checked,
     live_prices: f.live_prices.checked,
+    auto_consume: f.auto_consume.checked,
     debug_capture: f.debug_capture.checked,
   };
   try {
     await invoke("save_settings", { settings });
     $("hotkey-label").textContent = settings.hotkey || "—";
+    $("inv-hotkey-label").textContent = settings.inventory_hotkey || "—";
     message($("settings-msg"), "Kaydedildi.", "ok");
   } catch (e) {
     message($("settings-msg"), String(e), "err");
@@ -164,6 +168,8 @@ listen("log-status", refreshStatus);
 (async () => {
   const s = await refreshStatus();
   fillSettings(s.settings);
+  $("game-scale").textContent = `EE.cfg: %${Math.round(s.game_ui_scale * 100)}`;
+  loadInventory();
   $("paths").textContent = `EE.log: ${s.log_path ?? "—"} · önbellek / hata ayıklama: ${s.cache_dir}`;
   renderHistory(await invoke("get_history"));
   setInterval(refreshStatus, 5000);

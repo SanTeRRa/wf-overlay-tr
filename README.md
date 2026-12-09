@@ -12,6 +12,15 @@ Rust + Tauri 2, Türkçe arayüz.
 - Ana pencerede: son taramalar, fiyat arama (canlı ilanlar + `/w` mesajı kopyalama), ayarlar.
 - Elle tarama kısayolu: **Ctrl+Alt+F** (yalnızca Warframe öndeyken çalışır, ayarlardan değiştirilebilir).
 
+### Relic envanteri
+
+- Oyunda **Inventory > Relics** ekranını aç, **Ctrl+Alt+I** ile taramayı başlat, sayfayı **kendin** kaydır, aynı tuşla bitir.
+  Ekran OCR ile okunur (relic adı, refinement, adet); sonuç `relics.json` dosyasına kaydedilir. Oyunda *Interface > Item Labels* açık olmalı.
+- Her relic için **beklenen platin / ducat** (refinement düşme oranlarıyla), en değerli drop, vault durumu; adetler elle düzeltilebilir.
+- Droplar listelenir; tek tıkla dropların **warframe.market canlı** satış/alış fiyatları çekilir.
+- **Otomatik düşme:** relic seçince oyun EE.log'a `want to equip Lith C15 Relic [RADIANT]` yazar; ödül ekranı açılınca o relic envanterden 1 azalır.
+- Arayüz ölçeği EE.cfg'deki `Flash.FlashDrawScale` değerinden otomatik okunur (ayarda 0 = otomatik).
+
 ## Ban güvenliği: kesin kurallar
 
 DE'nin [Third-Party Software and You](https://support.warframe.com/hc/en-us/articles/360030014351-Third-Party-Software-and-You)
@@ -21,7 +30,7 @@ makalesi ve [EULA](https://www.warframe.com/eula) okunarak tasarlandı. Banlar d
 |---|---|
 | `%LOCALAPPDATA%\Warframe\EE.log` dosyasını okur (paylaşımlı okuma) | Oyun belleğini okumak/yazmak |
 | Ekran pikselleri (GDI) + Windows OCR | DLL/kod enjeksiyonu |
-| Ayrı, tıklamayı geçiren overlay penceresi | Tuş/fare otomasyonu, makro |
+| Ayrı, tıklamayı geçiren overlay penceresi (ekran görüntülerinden hariç) | Tuş/fare otomasyonu, makro, otomatik kaydırma |
 | Oyun penceresini yalnızca başlığından bulur | Warframe işlemine handle açmak (`OpenProcess` yok) |
 | Herkese açık API'ler (warframe.market, warframestat.us) | Oyun dosyası/cache değiştirmek, datamine, ağ trafiği dinlemek |
 
@@ -59,6 +68,7 @@ Klasör yolu çok uzunsa (260+ karakter) MSVC linker `LNK1104` verir; `CARGO_TAR
 |---|---|
 | `src/eelog.rs` | EE.log takibi, tetikleyici satırlar |
 | `src/ocr.rs` | Ödül alanı geometrisi, ekran yakalama, Windows OCR, isim eşleştirme (Levenshtein) |
+| `src/relics.rs` | Relic kataloğu, beklenen değer, envanter ekranı ayrıştırma, `relics.json` deposu |
 | `src/data.rs` | Relic ödül kataloğu: WFInfo `filtered_items` + `prices`, warframe.market `/v2/items` (diskte önbellek) |
 | `src/market.rs` | warframe.market v2 `orders/item/{slug}/top`, ~3 istek/sn sınırı, 2 dk önbellek |
 | `src/overlay.rs` | Şeffaf, tıklamayı geçiren overlay penceresi |
@@ -72,6 +82,8 @@ Hata ayıklama: Ayarlar'da "son taramayı kaydet" açılırsa işlenmiş görün
 - [x] MVP: otomatik relic ödül fiyatları, canlı warframe.market, ducat, fiyat arama
 - [ ] Oyun içinde kalibrasyon (farklı çözünürlük / HUD Scale / tema testleri)
 - [ ] Fissure listesi, Cetus/Vallis/Cambion döngüleri, Baro Ki'Teer sayacı (warframestat.us)
+- [x] Relic envanteri taraması, beklenen değer, açılan relic'i otomatik düşme
+- [ ] Envanter OCR'ının oyun içinde kalibrasyonu (adet/refinement konumları)
 - [ ] Set takibi (elle işaretleme), fiyat alarmları
 - [ ] Release paketleme (tek ZIP)
 

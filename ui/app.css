@@ -118,3 +118,24 @@ kbd {
 .tag { font-size: 11px; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--line); color: var(--muted); }
 .tag.ingame { color: var(--good); border-color: #2c5b45; }
 footer { padding: 10px 20px 18px; color: var(--muted); font-size: 12px; }
+
+.wide { grid-column: 1 / -1; }
+.grow { flex: 1; min-width: 180px; width: auto !important; }
+select { background: #0f131d; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; font: inherit; }
+.summary { margin: 6px 0; font-size: 13px; }
+.summary b { color: var(--gold); }
+.table-wrap { max-height: 460px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+table.inv { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.inv th { position: sticky; top: 0; background: #1a2030; color: var(--muted); font-weight: 400; text-align: left; padding: 6px 8px; z-index: 1; }
+table.inv td { padding: 5px 8px; border-top: 1px solid var(--line); vertical-align: middle; }
+table.inv tr.relic:hover td { background: #1a2030; }
+table.inv input.count { width: 62px; padding: 3px 6px; }
+table.inv button { padding: 3px 8px; font-size: 12px; }
+table.inv tr.drops td { background: #10141e; padding: 6px 8px 10px 24px; }
+.drops table { width: 100%; border-collapse: collapse; }
+.drops td, .drops th { padding: 2px 6px; border: 0; font-size: 12px; text-align: left; }
+.drops th { color: var(--muted); font-weight: 400; }
+.rarity-Rare { color: #e8c766; }
+.rarity-Uncommon { color: #c0c8d6; }
+.rarity-Common { color: #c59a6d; }
+.ref-3 { color: #e8c766; } .ref-2 { color: #cfd6e2; } .ref-1 { color: #c59a6d; }

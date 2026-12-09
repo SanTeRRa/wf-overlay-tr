@@ -33,6 +33,7 @@ pub struct Part {
 #[derive(Clone, Serialize, Default)]
 pub struct Catalog {
     pub parts: Vec<Part>,
+    pub relics: Vec<crate::relics::Relic>,
     /// Unix saniyesi: fiyatların alındığı zaman.
     pub prices_at: u64,
 }
@@ -164,6 +165,7 @@ pub async fn load(client: &reqwest::Client, dir: PathBuf, force: bool) -> Result
     let prices = cached(client, &dir, "prices.json", WFI_PRICES, HOUR, force).await?;
     let wfm = cached(client, &dir, "wfm_items.json", WFM_ITEMS, DAY, force).await?;
     let parts = build(&filtered, &prices, &wfm);
+    let relics = crate::relics::build(&filtered, &parts);
     if parts.is_empty() {
         return Err("Relic verisi boş geldi".into());
     }
@@ -172,7 +174,7 @@ pub async fn load(client: &reqwest::Client, dir: PathBuf, force: bool) -> Result
         .ok()
         .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
         .map_or_else(|| SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_secs(), |d| d.as_secs());
-    Ok(Catalog { parts, prices_at })
+    Ok(Catalog { parts, relics, prices_at })
 }
 
 #[cfg(test)]

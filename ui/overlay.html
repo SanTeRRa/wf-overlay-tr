@@ -36,13 +36,35 @@
     .vault { color: #e5a04f; }
     .crown { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); font-size: 10px; background: #d4af37; color: #1b1607; padding: 0 6px; border-radius: 4px; font-weight: 700; }
     @keyframes pop { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translateX(-50%); } }
+    #inv {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 7px 14px;
+      background: rgba(10, 13, 20, .9);
+      border: 1px solid #d4af37;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+    }
+    #inv b { color: #d4af37; }
+    #inv .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #e5604f; margin-right: 6px; animation: blink 1s infinite; }
+    @keyframes blink { 50% { opacity: .2; } }
   </style>
 </head>
 <body>
   <div id="root"></div>
+  <div id="inv"></div>
   <script>
     const { listen } = window.__TAURI__.event;
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    listen("inventory-status", ({ payload }) => {
+      const box = document.getElementById("inv");
+      box.style.display = payload.active ? "block" : "none";
+      if (payload.active) document.getElementById("root").innerHTML = "";
+      box.innerHTML = `<span class="dot"></span>Relic taranıyor: <b>${payload.kinds}</b> çeşit · <b>${payload.total}</b> adet — yavaşça kaydır, bitince <b>${esc(payload.hotkey || "Durdur")}</b>`;
+    });
     listen("relic-rewards", ({ payload }) => {
       document.getElementById("root").innerHTML = payload.cards.map((c) => {
         let price;

@@ -1,7 +1,8 @@
 # Proje bağlamı
 - Amaç: Warframe için AlecaFrame/WFInfo tarzı Türkçe yardımcı overlay. İlk özellik: relic ödül ekranında warframe.market fiyatları.
 - Stack: Rust (Tauri 2), WebView2; arayüz düz HTML/CSS/JS (`ui/`).
-- Şu anki durum: v0.1.0 MVP. EE.log tetikleme, Windows OCR ile 1-4 ödül okuma, warframe.market canlı fiyat + WFInfo ortalama + ducat, fiyat arama, ayarlar. Birim testleri ve sentetik OCR testi geçiyor; gerçek relic ekranında henüz doğrulanmadı.
+- Şu anki durum: v0.2.0. Relic ödül overlay oyunda çalıştı (kullanıcı doğruladı). Yeni: relic envanteri (Inventory > Relics ekranını kullanıcı kaydırırken OCR, relics.json, beklenen plat/ducat, droplar + warframe.market canlı fiyat), EE.log equip satırıyla açılan relic'i 1 düşme, EE.cfg FlashDrawScale ile otomatik arayüz ölçeği, overlay ekran yakalamadan hariç.
+  Envanter OCR'ı oyunda henüz denenmedi (adet konumu tahmini).
 
 # Kesin kural: SALT OKUNUR
 Ban riski olmaması için şunlar ASLA eklenmez: oyun belleği okuma/yazma, DLL/kod enjeksiyonu, Warframe işlemine handle açma (OpenProcess vb.),

@@ -48,7 +48,33 @@ pub fn ensure(app: &AppHandle) -> Result<tauri::WebviewWindow, String> {
         .build()
         .map_err(|e| e.to_string())?;
     window.set_ignore_cursor_events(true).map_err(|e| e.to_string())?;
+    // Kendi overlay'imiz ekran görüntülerine girmesin: OCR kartlarımızı ya da durum yazısını okumasın.
+    #[cfg(windows)]
+    if let Ok(hwnd) = window.hwnd() {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{SetWindowDisplayAffinity, WDA_EXCLUDEFROMCAPTURE};
+        unsafe { SetWindowDisplayAffinity(hwnd.0 as _, WDA_EXCLUDEFROMCAPTURE) };
+    }
     Ok(window)
+}
+
+#[derive(Clone, Serialize)]
+pub struct InventoryStatus {
+    pub active: bool,
+    pub kinds: usize,
+    pub total: u32,
+    pub hotkey: String,
+}
+
+/// Envanter taraması sürerken sol üstte durum yazısı (zamanlayıcı yok).
+pub fn inventory_status(app: &AppHandle, client: Option<crate::ocr::Client>, status: InventoryStatus) {
+    if status.active {
+        if let Some(client) = client {
+            if let Ok((window, _)) = place(app, client) {
+                let _ = window.show();
+            }
+        }
+    }
+    let _ = app.emit_to(LABEL, "inventory-status", status);
 }
 
 /// Pencereyi oyun istemci alanının üstüne taşır ve CSS ölçeğini döndürür.

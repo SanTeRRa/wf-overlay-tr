@@ -289,7 +289,7 @@ mod win {
 }
 
 #[cfg(windows)]
-pub use win::{active, running};
+pub use win::{active, client, running};
 
 /// Renkli (tema rengindeki) yazıyı koyu arka plandan ayırır: en parlak kanal → ters çevrilmiş gri.
 /// OCR koyu yazı / açık zeminde daha iyi çalışır.
@@ -352,6 +352,47 @@ pub fn scan(names: &Names, ui_scale: f64) -> Result<Scan, String> {
     let fallback_y = f64::from(client.height) / 2.0 - 20.0 * scale;
     let slots = read_rewards(&words, names, left, width, fallback_y);
     Ok(Scan { client, slots, words, image: (w, h, pixels) })
+}
+
+/// Oyunun arayüz ölçeği: `EE.cfg` içindeki `Flash.FlashDrawScale=` (yoksa %100). Dosya yalnızca okunur.
+pub fn game_ui_scale() -> f64 {
+    let Some(dir) = std::env::var_os("LOCALAPPDATA") else { return 1.0 };
+    let path = std::path::PathBuf::from(dir).join("Warframe").join("EE.cfg");
+    let text = std::fs::read(path).map(|b| String::from_utf8_lossy(&b).into_owned()).unwrap_or_default();
+    text.lines()
+        .find_map(|line| line.trim().strip_prefix("Flash.FlashDrawScale="))
+        .and_then(|value| value.trim().parse::<f64>().ok())
+        .map_or(1.0, |scale| scale.clamp(0.5, 1.25))
+}
+
+/// Envanter taraması: oyun istemci alanının tamamını üst üste binen 4 parçada büyüterek okur.
+/// Döner: (istemci, 1080p'ye göre ölçek, kelimeler). Parçalar arası satır numaraları çakışmaz.
+#[cfg(windows)]
+pub fn read_client() -> Result<(Client, f64, Vec<Word>), String> {
+    let client = win::client().ok_or("Warframe penceresi bulunamadı")?;
+    let (cw, ch) = (f64::from(client.width), f64::from(client.height));
+    let scale = (cw / 1920.0).min(ch / 1080.0);
+    let max = f64::from(win::max_dimension());
+    // Bir kutucuk (adet + isim) tamamen en az bir parçada kalsın diye bindirme payı.
+    let overlap = 280.0 * scale;
+    let (part_w, part_h) = ((cw / 2.0 + overlap / 2.0).min(cw), (ch / 2.0 + overlap / 2.0).min(ch));
+    let factor = (1.8 / scale).clamp(1.0, 2.5).min(max / part_w).min(max / part_h);
+    let mut words = Vec::new();
+    let mut line_base = 0;
+    for (column, row) in [(0, 0), (1, 0), (0, 1), (1, 1)] {
+        let x = if column == 0 { 0.0 } else { cw - part_w };
+        let y = if row == 0 { 0.0 } else { ch - part_h };
+        let (w, h, mut pixels) =
+            win::capture(client.left + x as i32, client.top + y as i32, part_w as i32, part_h as i32, factor)?;
+        prepare(&mut pixels);
+        let mut lines = 0;
+        for (text, wx, wy, ww, wh, line) in win::recognize(w, h, &pixels)? {
+            lines = lines.max(line + 1);
+            words.push(Word { text, x: x + wx / factor, y: y + wy / factor, w: ww / factor, h: wh / factor, line: line_base + line });
+        }
+        line_base += lines;
+    }
+    Ok((client, scale, words))
 }
 
 /// Hata ayıklama: işlenmiş görüntüyü BMP olarak kaydeder.

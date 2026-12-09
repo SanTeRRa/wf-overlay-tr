@@ -1,6 +1,6 @@
 [package]
 name = "wf-overlay-tr"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 description = "Warframe relic ödül fiyat overlay'i (salt okunur: EE.log + ekran OCR)"
 
