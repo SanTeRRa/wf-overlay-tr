@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <title>WF Overlay TR · Relic</title>
+  <style>
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+      font: 13px/1.3 "Segoe UI", system-ui, sans-serif;
+      color: #e6ecf5;
+      user-select: none;
+    }
+    .card {
+      position: absolute;
+      transform: translateX(-50%);
+      min-width: 150px;
+      max-width: 230px;
+      padding: 7px 10px;
+      background: rgba(10, 13, 20, .88);
+      border: 1px solid rgba(140, 150, 170, .35);
+      border-radius: 8px;
+      text-align: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, .5);
+      animation: pop .15s ease-out;
+    }
+    .card.best { border-color: #d4af37; box-shadow: 0 0 0 1px #d4af37, 0 4px 18px rgba(212, 175, 55, .35); }
+    .name { font-size: 11px; color: #a8b2c4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .price { font-size: 20px; font-weight: 700; color: #8fd3ff; }
+    .price small { font-size: 11px; font-weight: 400; color: #8a94a8; }
+    .meta { display: flex; justify-content: center; gap: 8px; font-size: 12px; color: #8a94a8; }
+    .duc { color: #d4af37; font-weight: 600; }
+    .vault { color: #e5a04f; }
+    .crown { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); font-size: 10px; background: #d4af37; color: #1b1607; padding: 0 6px; border-radius: 4px; font-weight: 700; }
+    @keyframes pop { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translateX(-50%); } }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script>
+    const { listen } = window.__TAURI__.event;
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    listen("relic-rewards", ({ payload }) => {
+      document.getElementById("root").innerHTML = payload.cards.map((c) => {
+        let price;
+        if (c.sell != null) price = `${c.sell}<small>p canlı</small>`;
+        else if (c.avg != null) price = `${Math.round(c.avg)}<small>p ort.</small>`;
+        else price = c.slug ? `—` : `<small>satılmaz</small>`;
+        const extra = [
+          c.ducats > 0 ? `<span class="duc">${c.ducats} ducat</span>` : "",
+          c.buy != null ? `<span>alış ${c.buy}p</span>` : "",
+          c.vaulted ? `<span class="vault">vault</span>` : "",
+        ].join("");
+        return `<div class="card ${c.best ? "best" : ""}" style="left:${c.x}px;top:${c.y}px">
+          ${c.best ? '<span class="crown">EN İYİ</span>' : ""}
+          <div class="name">${esc(c.name)}</div>
+          <div class="price">${price}</div>
+          <div class="meta">${extra}</div>
+        </div>`;
+      }).join("");
+    });
+  </script>
+</body>
+</html>

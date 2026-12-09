@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WF Overlay TR</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="icon.png" alt="">
+      <div>
+        <h1>WF Overlay TR</h1>
+        <p>Relic ödül fiyatları · salt okunur</p>
+      </div>
+    </div>
+    <div class="chips">
+      <span class="chip" id="chip-game">Warframe: …</span>
+      <span class="chip" id="chip-log">EE.log: …</span>
+      <span class="chip" id="chip-data">Veri: …</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Relic tarama</h2>
+      <p class="muted">Ödül seçim ekranı açıldığında otomatik okunur. Elle okumak için oyundayken
+        <kbd id="hotkey-label">Ctrl+Alt+F</kbd> tuşuna bas.</p>
+      <div class="row">
+        <button id="scan">Şimdi tara (3 sn içinde oyuna geç)</button>
+        <button id="refresh" class="ghost">Fiyatları yenile</button>
+        <button id="hide" class="ghost">Overlay'i gizle</button>
+      </div>
+      <p id="scan-msg" class="msg"></p>
+    </section>
+
+    <section class="card">
+      <h2>Son ödüller</h2>
+      <div id="history" class="history"><p class="muted">Henüz tarama yok.</p></div>
+    </section>
+
+    <section class="card">
+      <h2>Fiyat ara</h2>
+      <input id="search" type="search" placeholder="ör. nikana prime blueprint" autocomplete="off">
+      <div id="results" class="results"></div>
+      <div id="detail" class="detail"></div>
+    </section>
+
+    <section class="card">
+      <h2>Ayarlar</h2>
+      <form id="settings" class="grid">
+        <label>Oyundaki arayüz ölçeği (HUD Scale) %
+          <input name="ui_scale" type="number" min="50" max="100" step="1">
+        </label>
+        <label>Kısayol tuşu
+          <input name="hotkey" type="text" placeholder="Ctrl+Alt+F">
+        </label>
+        <label>Overlay süresi (saniye)
+          <input name="show_seconds" type="number" min="3" max="120">
+        </label>
+        <label class="check"><input name="auto_scan" type="checkbox"> Ödül ekranında otomatik tara</label>
+        <label class="check"><input name="live_prices" type="checkbox"> warframe.market canlı ilan fiyatı</label>
+        <label class="check"><input name="debug_capture" type="checkbox"> Hata ayıklama: son taramayı kaydet</label>
+        <div class="row span">
+          <button type="submit">Kaydet</button>
+          <span id="settings-msg" class="msg"></span>
+        </div>
+      </form>
+      <p class="muted small" id="paths"></p>
+    </section>
+  </main>
+
+  <footer>
+    Oyun belleğine ve dosyalarına dokunmaz, tuş göndermez. Yalnızca EE.log ve ekran görüntüsü okunur.
+    Oyun dili İngilizce, ekran modu Borderless/Windowed olmalı.
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>
